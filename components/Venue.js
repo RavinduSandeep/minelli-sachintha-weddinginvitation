@@ -44,12 +44,22 @@ export default function Venue() {
             <h3 className="font-serif text-2xl sm:text-3xl italic text-royal-800">
               {venue.name}
             </h3>
+            {venue.city && (
+              <p className="font-sans text-sm text-royal-700/85 mt-1 tracking-wide">
+                {venue.city}
+              </p>
+            )}
             <p className="font-sans text-sm text-royal-700/85 mt-3">
               <span className="block">
                 <span className="font-medium">{event.dayName},</span>{" "}
                 {event.dateLabel}
               </span>
               <span className="block">{event.timeRange}</span>
+              {event.poruwaLabel && (
+                <span className="block italic text-gold-600 mt-1">
+                  {event.poruwaLabel}
+                </span>
+              )}
             </p>
 
             <div className="mt-6 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-center md:justify-start">

@@ -116,6 +116,9 @@ export default function Hero({ onReplay }) {
           </p>
           <p className="text-2xl sm:text-3xl">{event.dateLabel}</p>
           <p className="text-sm mt-2 text-royal-700/80">{event.timeLabel}</p>
+          <p className="text-sm mt-1 italic text-gold-600">
+            {event.poruwaLabel}
+          </p>
         </div>
 
         <Divider />
@@ -125,6 +128,11 @@ export default function Hero({ onReplay }) {
           <p className="font-serif text-lg sm:text-xl italic text-royal-800">
             {venue.name}
           </p>
+          {venue.city && (
+            <p className="font-sans text-sm text-royal-700/80 mt-1 tracking-wide">
+              {venue.city}
+            </p>
+          )}
         </div>
       </motion.div>
     </section>

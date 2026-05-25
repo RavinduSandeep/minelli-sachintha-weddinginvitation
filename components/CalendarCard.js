@@ -8,7 +8,8 @@ const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export default function CalendarCard() {
   const { event } = weddingData;
-  const { year, month, day, dayName, ceremony, timeRange } = event;
+  const { year, month, day, dayName, ceremony, timeRange, poruwaLabel } =
+    event;
 
   // Build month grid
   const firstDay = new Date(year, month, 1).getDay(); // 0 = Sun
@@ -118,6 +119,9 @@ export default function CalendarCard() {
             {ceremony} ·{" "}
             <span className="font-semibold text-royal-800">{timeRange}</span>
           </p>
+          {poruwaLabel && (
+            <p className="text-sm italic text-gold-600 mt-1">{poruwaLabel}</p>
+          )}
         </div>
       </motion.div>
     </section>
