@@ -1,0 +1,137 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-ivory: #fefcf7;
+  --color-royal: #13386b;
+  --color-gold: #d4af37;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  overflow-x: hidden;
+}
+
+body {
+  background: radial-gradient(
+      1200px 800px at 10% -10%,
+      #eaf2fb 0%,
+      transparent 50%
+    ),
+    radial-gradient(1000px 700px at 110% 10%, #fbf3df 0%, transparent 55%),
+    linear-gradient(180deg, #fefcf7 0%, #f5f9ff 100%);
+  background-attachment: fixed;
+  color: #0d2647;
+  font-family: var(--font-inter), "Inter", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Selection */
+::selection {
+  background: #d4af37;
+  color: #fff;
+}
+
+/* Ornamental gold gradient text */
+.gold-text {
+  background: linear-gradient(
+    90deg,
+    #9a7a22 0%,
+    #d4af37 35%,
+    #f3e0a8 50%,
+    #d4af37 65%,
+    #9a7a22 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmer 6s linear infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* Soft card */
+.card {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+  border-radius: 1.5rem;
+  box-shadow: 0 10px 40px -10px rgba(13, 38, 71, 0.25);
+}
+
+/* Decorative divider */
+.divider-line {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(212, 175, 55, 0.55) 50%,
+    transparent 100%
+  );
+}
+
+/* Envelope styles */
+.envelope-shadow {
+  box-shadow: 0 30px 60px -20px rgba(13, 38, 71, 0.45),
+    0 12px 24px -10px rgba(13, 38, 71, 0.35);
+}
+
+/* Hide scrollbar on the envelope screen */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Subtle floating petals background (decorative only) */
+.petals::before,
+.petals::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(40px);
+  opacity: 0.45;
+  pointer-events: none;
+}
+.petals::before {
+  width: 280px;
+  height: 280px;
+  background: #c9dcf2;
+  top: -80px;
+  left: -80px;
+}
+.petals::after {
+  width: 320px;
+  height: 320px;
+  background: #f3e0a8;
+  bottom: -120px;
+  right: -100px;
+}
+
+/* Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
