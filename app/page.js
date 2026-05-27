@@ -14,6 +14,15 @@ import MusicToggle from "@/components/MusicToggle";
 export default function Page() {
   const [opened, setOpened] = useState(false);
   const [showEnvelope, setShowEnvelope] = useState(true);
+  const [guestName, setGuestName] = useState("");
+
+  // Read the personalized guest name from `?guest=...` once on mount.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const raw = params.get("guest");
+    if (raw) setGuestName(raw.trim());
+  }, []);
 
   // Lock body scroll while the envelope screen is active.
   useEffect(() => {
@@ -53,11 +62,11 @@ export default function Page() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: "easeOut", delay: 0.2 }}
           >
-            <Hero onReplay={handleReplay} />
+            <Hero onReplay={handleReplay} guestName={guestName} />
             <CalendarCard />
             <Countdown />
             <Venue />
-            <RSVP />
+            <RSVP guestName={guestName} />
             <Footer />
           </motion.div>
         )}

@@ -1,6 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { weddingData } from "@/lib/weddingData";
 import Divider from "./Divider";
 
@@ -31,8 +32,59 @@ function WhatsAppIcon() {
   );
 }
 
-export default function RSVP() {
+function CheckIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function HeartIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 21s-7-4.35-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.65-9.5 9-9.5 9z" />
+    </svg>
+  );
+}
+
+export default function RSVP({ guestName }) {
   const { rsvp } = weddingData;
+  const displayName = (guestName && guestName.length > 0) ? guestName : "Guest";
+
+  const [attendance, setAttendance] = useState(null); // "yes" | "no" | null
+  const [guestCount, setGuestCount] = useState(1);
+  const [message, setMessage] = useState("");
+  const [status, setStatus] = useState("idle"); // idle | submitting | success | error
+  const [errorMsg, setErrorMsg] = useState("");
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!attendance || status === "submitting") return;
+
+    setStatus("submitting");
+    setErrorMsg("");
+
+    const payload = {
+      guest: displayName,
+      attendance,
+      guests: attendance === "yes" ? Number(guestCount) || 1 : null,
+      message: attendance === "no" ? message.trim() : "",
+    };
+
+    try {
+      const res = await fetch("/api/rsvp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error("Request failed");
+      setStatus("success");
+    } catch (err) {
+      setStatus("error");
+      setErrorMsg("Something went wrong. Please try again or contact us directly.");
+    }
+  };
 
   return (
     <section
@@ -58,7 +110,173 @@ export default function RSVP() {
         <Divider />
       </motion.div>
 
-      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+      {/* ---- RSVP Form ---- */}
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.7 }}
+        className="card p-6 sm:p-8 mb-10"
+      >
+        <AnimatePresence mode="wait">
+          {status === "success" ? (
+            <motion.div
+              key="success"
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.5 }}
+              className="text-center py-4"
+            >
+              <div className="mx-auto mb-4 w-14 h-14 rounded-full bg-gold-100 border border-gold-300/70 flex items-center justify-center text-gold-600 shadow-gold">
+                <HeartIcon />
+              </div>
+              <h3 className="font-serif text-2xl italic text-royal-800">
+                Thank you, {displayName}!
+              </h3>
+              <p className="mt-2 font-serif italic text-royal-700/85 max-w-md mx-auto leading-relaxed">
+                {attendance === "yes"
+                  ? "We are so happy you'll be celebrating with us. Your response has been received."
+                  : "Thank you for letting us know — you'll be deeply missed. Your message has been received."}
+              </p>
+              <p className="mt-4 font-sans text-[11px] tracking-[0.35em] uppercase text-gold-500">
+                With love · Minelli &amp; Sachintha
+              </p>
+            </motion.div>
+          ) : (
+            <motion.form
+              key="form"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.4 }}
+              onSubmit={handleSubmit}
+              className="text-center"
+            >
+              <p className="font-serif text-lg sm:text-xl italic text-royal-800">
+                Dear{" "}
+                <span
+                  className="gold-text font-semibold"
+                  style={{ fontFamily: "var(--font-great-vibes), cursive" }}
+                >
+                  {displayName}
+                </span>
+                ,
+              </p>
+              <p className="mt-1 font-serif italic text-royal-700/85">
+                Will you be joining us on our special day?
+              </p>
+
+              {/* Attendance buttons */}
+              <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <button
+                  type="button"
+                  onClick={() => setAttendance("yes")}
+                  aria-pressed={attendance === "yes"}
+                  className={`group relative inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full text-sm font-medium tracking-wide transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300/70 ${
+                    attendance === "yes"
+                      ? "bg-royal-700 text-white shadow-card scale-[1.02]"
+                      : "bg-white text-royal-800 border border-gold-400/70 shadow-soft hover:bg-gold-100/60"
+                  }`}
+                >
+                  {attendance === "yes" && <CheckIcon />}
+                  Yes, I will attend
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAttendance("no")}
+                  aria-pressed={attendance === "no"}
+                  className={`group relative inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full text-sm font-medium tracking-wide transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300/70 ${
+                    attendance === "no"
+                      ? "bg-royal-700 text-white shadow-card scale-[1.02]"
+                      : "bg-white text-royal-800 border border-gold-400/70 shadow-soft hover:bg-gold-100/60"
+                  }`}
+                >
+                  {attendance === "no" && <CheckIcon />}
+                  Sorry, I can&rsquo;t attend
+                </button>
+              </div>
+
+              {/* Conditional fields */}
+              <AnimatePresence mode="wait">
+                {attendance === "yes" && (
+                  <motion.div
+                    key="yes-field"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.35 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="mt-5 max-w-xs mx-auto text-left">
+                      <label
+                        htmlFor="guestCount"
+                        className="block font-sans text-[11px] tracking-[0.35em] uppercase text-gold-500 mb-2 text-center"
+                      >
+                        Number of Guests Attending
+                      </label>
+                      <input
+                        id="guestCount"
+                        type="number"
+                        min="1"
+                        max="10"
+                        value={guestCount}
+                        onChange={(e) => setGuestCount(e.target.value)}
+                        className="w-full text-center font-serif text-lg text-royal-800 bg-white/80 border border-gold-300/70 rounded-full px-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold-300/70 focus:border-gold-400 shadow-soft"
+                      />
+                    </div>
+                  </motion.div>
+                )}
+
+                {attendance === "no" && (
+                  <motion.div
+                    key="no-field"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.35 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="mt-5 max-w-md mx-auto text-left">
+                      <label
+                        htmlFor="rsvpMessage"
+                        className="block font-sans text-[11px] tracking-[0.35em] uppercase text-gold-500 mb-2 text-center"
+                      >
+                        Leave a Short Message (Optional)
+                      </label>
+                      <textarea
+                        id="rsvpMessage"
+                        rows={3}
+                        value={message}
+                        onChange={(e) => setMessage(e.target.value)}
+                        placeholder="A note of love or a reason you can't make it…"
+                        className="w-full font-serif text-base italic text-royal-800 bg-white/80 border border-gold-300/70 rounded-2xl px-4 py-3 resize-none focus:outline-none focus:ring-2 focus:ring-gold-300/70 focus:border-gold-400 shadow-soft placeholder:text-royal-700/40"
+                      />
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Submit */}
+              <div className="mt-7">
+                <button
+                  type="submit"
+                  disabled={!attendance || status === "submitting"}
+                  className="inline-flex items-center justify-center gap-2 px-8 py-3 rounded-full bg-gradient-to-r from-gold-500 via-gold-400 to-gold-500 text-white text-sm font-semibold tracking-[0.2em] uppercase shadow-gold hover:shadow-card hover:brightness-105 transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300/70"
+                >
+                  {status === "submitting" ? "Sending…" : "Submit RSVP"}
+                </button>
+                {status === "error" && (
+                  <p className="mt-3 font-sans text-sm text-red-600">{errorMsg}</p>
+                )}
+              </div>
+            </motion.form>
+          )}
+        </AnimatePresence>
+      </motion.div>
+
+      {/* ---- Existing contact cards (preserved) ---- */}
+      <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
         {rsvp.contacts.map((c, i) => (
           <motion.div
             key={c.name}

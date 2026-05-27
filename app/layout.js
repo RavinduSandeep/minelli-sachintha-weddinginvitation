@@ -25,11 +25,11 @@ const greatVibes = Great_Vibes({
 export const metadata = {
   title: "Minelli & Sachintha — We Are Getting Married",
   description:
-    "Join Minelli and Sachintha as they joyfully join their hearts and lives together in marriage on Monday, 18 May 2026 at The Balmoral Hall, The Kingsbury Hotel, Colombo.",
+    "Join Minelli and Sachintha as they joyfully join their hearts and lives together in marriage on Thursday, 16 July 2026 at Summerfields Reception Hall, Kottawa.",
   openGraph: {
     title: "Minelli & Sachintha — Wedding Invitation",
     description:
-      "Monday, 18 May 2026 · The Balmoral Hall, The Kingsbury Hotel, Colombo",
+      "Thursday, 16 July 2026 · Summerfields Reception Hall, Kottawa",
     type: "website",
   },
 };

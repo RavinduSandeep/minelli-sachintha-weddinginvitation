@@ -5,8 +5,9 @@ import { weddingData } from "@/lib/weddingData";
 import FloralCorner from "./FloralCorner";
 import Divider from "./Divider";
 
-export default function Hero({ onReplay }) {
+export default function Hero({ onReplay, guestName }) {
   const { couple, event, venue, invitation, families } = weddingData;
+  const greetingName = (guestName && guestName.length > 0) ? guestName : "Guest";
 
   return (
     <section
@@ -101,6 +102,23 @@ export default function Hero({ onReplay }) {
         </div>
 
         <Divider />
+
+        {/* ---- Personalized guest greeting ---- */}
+        <motion.p
+          key={greetingName}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.1 }}
+          className="font-serif text-lg sm:text-xl text-royal-800 mb-3"
+        >
+          <span className="italic text-royal-700/80">Dear </span>
+          <span
+            className="gold-text font-semibold italic"
+            style={{ fontFamily: "var(--font-great-vibes), cursive" }}
+          >
+            {greetingName}
+          </span>
+        </motion.p>
 
         {/* ---- Invitation wording ---- */}
         <p className="font-serif text-base sm:text-lg italic text-royal-700 max-w-md mx-auto leading-relaxed">
